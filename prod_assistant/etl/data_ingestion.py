@@ -92,7 +92,9 @@ class DataIngestion:
                     "total_reviews": entry["total_reviews"],
                     "price": entry["price"]
             }
-            doc = Document(page_content=entry["top_reviews"], metadata=metadata)
+            # Store name and price in the text too, so search and the relevance filter can see them
+            content = f"{entry['product_title']} | Price: {entry['price']} | {entry['top_reviews']}"
+            doc = Document(page_content=content, metadata=metadata)
             documents.append(doc)
 
         print(f"Transformed {len(documents)} documents.")

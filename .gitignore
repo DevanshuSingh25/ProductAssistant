@@ -29,3 +29,8 @@ venv/
 archive/
 
 .vscode/
+
+# AWS deployment (kept locally, not used)
+.github/workflows/
+infra/
+k8/

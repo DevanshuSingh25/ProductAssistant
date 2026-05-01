@@ -3,12 +3,20 @@ from langchain_astradb import AstraDBVectorStore
 from utils.config_loader import load_config
 from utils.model_loader import ModelLoader
 from dotenv import load_dotenv
+from langchain.output_parsers.boolean import BooleanOutputParser
+from langchain_core.prompts import PromptTemplate
 from langchain.retrievers.document_compressors import LLMChainFilter
+from langchain.retrievers.document_compressors.chain_filter_prompt import prompt_template
 from langchain.retrievers import ContextualCompressionRetriever
 from evaluation.ragas_eval import evaluate_context_precision, evaluate_response_relevancy
 # Add the project root to the Python path for direct script execution
 # project_root = Path(__file__).resolve().parents[2]
 # sys.path.insert(0, str(project_root))
+
+class YesNoParser(BooleanOutputParser):
+    """Also accepts replies that repeat the label, e.g. "Relevant (YES / NO): NO"."""
+    def parse(self, text: str) -> bool:
+        return super().parse(text.split(":")[-1])
 
 class Retriever:
     def __init__(self):
@@ -64,7 +72,12 @@ class Retriever:
             
             llm = self.model_loader.load_llm()
             
-            compressor=LLMChainFilter.from_llm(llm)
+            filter_prompt = PromptTemplate(
+                template=prompt_template,
+                input_variables=["question", "context"],
+                output_parser=YesNoParser(),
+            )
+            compressor=LLMChainFilter.from_llm(llm, prompt=filter_prompt)
             
             self.retriever_instance = ContextualCompressionRetriever(
                 base_compressor=compressor, 

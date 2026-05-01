@@ -74,7 +74,8 @@ class AgenticRAG:
 
     async def _vector_retriever(self, state: AgentState):
         print("--- RETRIEVER (MCP) ---")
-        query = state["messages"][-1].content
+        # The last message is the "TOOL: retriever" marker; the user's question is the first
+        query = state["messages"][0].content
 
         tool = next((t for t in self.mcp_tools if t.name == "get_product_info"), None)
         if not tool:
